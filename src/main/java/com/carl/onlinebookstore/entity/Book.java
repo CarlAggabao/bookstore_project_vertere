@@ -27,6 +27,6 @@ public class Book {
     @Column(nullable = false)
     private BigDecimal price;
 
-    @Column(nullable = false)
+    @Column(name = "book_description", nullable = false)
     private String description;
 }

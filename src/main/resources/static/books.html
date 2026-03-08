@@ -6,17 +6,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Books Catalog</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { display: block; padding: 0; }
+    </style>
 </head>
 <body>
 
-    <div>
+    <div class="navbar">
         <h1 id="welcomeMsg"></h1>
+        <button id="logoutBtn" onclick="handleLogout()">Logout</button>
     </div>
 
-    <button id="logoutBtn" onclick="handleLogout()">Logout</button>
-    <br>
-
-    <div id="message" class="message"></div>
+    <div class="catalog-container">
+        <h2>Book Catalog</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Price</th>
+                <th>Description</th>
+            </tr>
+            </thead>
+            <tbody id="booksTableBody">
+            <!-- JavaScript fills this in! -->
+            </tbody>
+        </table>
+    </div>
 
 <script src="js/auth.js"></script>
 <script src="js/books.js"></script>
