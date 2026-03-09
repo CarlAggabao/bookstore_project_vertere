@@ -49,20 +49,27 @@ public class BookService {
                 .collect(Collectors.toList());
     }
 
-    public List<BookResponseDTO> filterByCategory(Long id){
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+//    public List<BookResponseDTO> filterByCategory(Long id){
+//        Category category = categoryRepository.findById(id)
+//                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+//
+//        return bookRepository.findAllByCategory(category)
+//                .stream()
+//                .map(this::getBookResponseDTO) // reuse the same helper!
+//                .collect(Collectors.toList());
+//    }
+//
+//    public List<BookResponseDTO> searchBooks(String keyword){
+//        return bookRepository.searchBooks(keyword)
+//                .stream()
+//                .map(this::getBookResponseDTO) // reuse the same helper!
+//                .collect(Collectors.toList());
+//    }
 
-        return bookRepository.findAllByCategory(category)
+    public List<BookResponseDTO> searchAndFilter(String keyword, Long categoryId) {
+        return bookRepository.searchAndFilter(keyword, categoryId)
                 .stream()
-                .map(this::getBookResponseDTO) // reuse the same helper!
-                .collect(Collectors.toList());
-    }
-
-    public List<BookResponseDTO> searchBooks(String keyword){
-        return bookRepository.searchBooks(keyword)
-                .stream()
-                .map(this::getBookResponseDTO) // reuse the same helper!
+                .map(this::getBookResponseDTO)
                 .collect(Collectors.toList());
     }
 

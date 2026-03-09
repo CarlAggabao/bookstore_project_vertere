@@ -25,13 +25,20 @@ public class BookController {
         return bookService.getBookById(id);
     }
 
-    @GetMapping("/filter")
-    public List<BookResponseDTO> filterByCategories(@RequestParam Long id){
-        return bookService.filterByCategory(id);
-    }
+//    @GetMapping("/filter")
+//    public List<BookResponseDTO> filterByCategories(@RequestParam Long id){
+//        return bookService.filterByCategory(id);
+//    }
+//
+//    @GetMapping("/search")
+//    public List<BookResponseDTO> searchBooks(@RequestParam String keyword){
+//        return bookService.searchBooks(keyword);
+//    }
 
     @GetMapping("/search")
-    public List<BookResponseDTO> searchBooks(@RequestParam String keyword){
-        return bookService.searchBooks(keyword);
+    public List<BookResponseDTO> searchAndFilter(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId) {
+        return bookService.searchAndFilter(keyword, categoryId);
     }
 }

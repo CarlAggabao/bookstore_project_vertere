@@ -19,12 +19,22 @@
 
     <div class="catalog-container">
         <h2>Book Catalog</h2>
+
+        <div class="search-filter-container">
+            <input type="text" id="searchInput" placeholder="Search by title, author or category..." />
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
+            </select>
+            <button onclick="resetBooks()">Remove Filters</button>
+        </div>
+
         <table>
             <thead>
             <tr>
                 <th>Title</th>
                 <th>Author</th>
                 <th>Price</th>
+                <th>Category</th>
                 <th>Description</th>
             </tr>
             </thead>

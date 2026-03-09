@@ -22,6 +22,21 @@ document.addEventListener('DOMContentLoaded', function() {
     welcomeMsg.textContent = `Welcome, ${username}!`;
 
     fetchBooks();
+    loadCategories();
+
+    // Search input debounce
+    let debounceTimer;
+    document.getElementById('searchInput').addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            handleSearch();
+        }, 500);
+    });
+
+// Category dropdown change
+    document.getElementById('categoryFilter').addEventListener('change', function() {
+        handleSearch();
+    });
 });
 
 async function fetchBooks(){
@@ -59,10 +74,71 @@ function displayBooks(books) {
                 <td>${book.title}</td>
                 <td>${book.author}</td>
                 <td>$${book.price}</td>
+                <td>${book.category.name}</td>
                 <td>${book.description}</td>
             </tr>
         `;
         // 5. Append row to tbody
         tableBody.innerHTML += row;
     });
+}
+
+async function loadCategories() {
+    try {
+        const response = await fetch('/api/categories', {
+            method: 'GET'
+            // no token needed since it's public!
+        });
+
+        const categories = await response.json();
+        const dropdown = document.getElementById('categoryFilter');
+
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.id;
+            option.textContent = category.name;
+            dropdown.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error('Failed to load categories:', error);
+    }
+}
+
+async function handleSearch() {
+    const keyword = document.getElementById('searchInput').value.trim();
+    const categoryId = document.getElementById('categoryFilter').value;
+
+    try {
+        // Build URL with available parameters
+        let url = '/api/books/search?';
+        if (keyword) url += `keyword=${keyword}&`;
+        if (categoryId) url += `categoryId=${categoryId}`;
+
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            displayBooks(data);
+        }
+    } catch (error) {
+        console.error('Unable to connect:', error);
+    }
+}
+
+function resetBooks() {
+    // 1. Clear search input
+    document.getElementById('searchInput').value = '';
+
+    // 2. Reset dropdown to "All Categories"
+    document.getElementById('categoryFilter').value = '';
+
+    // 3. Reload all books
+    fetchBooks();
 }
