@@ -2,10 +2,7 @@ package com.carl.onlinebookstore.controller;
 
 import com.carl.onlinebookstore.dto.BookResponseDTO;
 import com.carl.onlinebookstore.service.BookService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -26,5 +23,15 @@ public class BookController {
     @GetMapping("/{id}")
     public BookResponseDTO getBookById(@PathVariable Long id){
         return bookService.getBookById(id);
+    }
+
+    @GetMapping("/filter")
+    public List<BookResponseDTO> filterByCategories(@RequestParam Long id){
+        return bookService.filterByCategory(id);
+    }
+
+    @GetMapping("/search")
+    public List<BookResponseDTO> searchBooks(@RequestParam String keyword){
+        return bookService.searchBooks(keyword);
     }
 }

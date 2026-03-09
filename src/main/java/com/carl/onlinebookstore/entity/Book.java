@@ -29,4 +29,8 @@ public class Book {
 
     @Column(name = "book_description", nullable = false)
     private String description;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
 }

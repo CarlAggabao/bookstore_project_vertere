@@ -32,7 +32,7 @@ public class SecurityConfig {
             http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/","/api/users","/api/auth/login","/*.html","/css/**","/js/**").permitAll()
+                        .requestMatchers("/","/api/users","/api/auth/login","/api/categories","/*.html","/css/**","/js/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
