@@ -55,6 +55,7 @@ public class CartService {
                 .stream()
                 .map(item -> {
                     CartItemResponseDTO dto = new CartItemResponseDTO();
+                    dto.setCartItemId(item.getId());
                     dto.setBookId(item.getBook().getId());
                     dto.setBookTitle(item.getBook().getTitle());
                     dto.setBookPrice(item.getBook().getPrice());

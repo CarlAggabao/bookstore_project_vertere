@@ -115,8 +115,6 @@ async function handleRegister(){
 async function handleLogout(){
     localStorage.removeItem('token')
     localStorage.removeItem('username')
-
-    showMessage('logging you out...', 'warning');
     setTimeout(() => {
         window.location.href = '/';
     }, 1000);

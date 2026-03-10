@@ -14,7 +14,11 @@
 
     <div class="navbar">
         <h1 id="welcomeMsg"></h1>
-        <button id="logoutBtn" onclick="handleLogout()">Logout</button>
+        <div class="navbar-actions">
+            <a href="orders.html" class="back-link">📦 My Orders</a>
+            <a href="cart.html" class="back-link">🛒 My Cart</a>
+            <button id="logoutBtn" onclick="handleLogout()">Logout</button>
+        </div>
     </div>
 
     <div class="catalog-container">
@@ -28,6 +32,11 @@
             <button onclick="resetBooks()">Remove Filters</button>
         </div>
 
+        <!-- Cart notification -->
+        <div id="cartNotification" class="notification">
+            ✅ Book added to cart!
+        </div>
+
         <table>
             <thead>
             <tr>
@@ -36,6 +45,7 @@
                 <th>Price</th>
                 <th>Category</th>
                 <th>Description</th>
+                <th>Actions</th>
             </tr>
             </thead>
             <tbody id="booksTableBody">

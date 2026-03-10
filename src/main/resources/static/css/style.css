@@ -187,6 +187,12 @@ button:disabled {
     color: var(--text);
 }
 
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
 /* ─────────────────────────────────────────
    BOOKS PAGE - CATALOG CONTAINER
 ───────────────────────────────────────── */
@@ -312,4 +318,210 @@ tbody td:nth-child(5) {
     padding: 0.6rem 1.25rem;
     margin-top: 0;
     white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────
+   ADD TO CART BUTTON
+───────────────────────────────────────── */
+.add-to-cart-btn {
+    width: auto;
+    padding: 0.4rem 0.85rem;
+    margin-top: 0;
+    font-size: 0.8rem;
+    background: var(--accent);
+}
+
+.add-to-cart-btn:hover {
+    background: var(--accent-hover);
+}
+
+/* ─────────────────────────────────────────
+   CART NOTIFICATION
+───────────────────────────────────────── */
+.notification {
+    display: none;
+    background: #edf5ee;
+    color: var(--success);
+    border: 1px solid #c2ddc4;
+    padding: 0.75rem 1rem;
+    border-radius: 3px;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+/* ─────────────────────────────────────────
+   CART LINK
+───────────────────────────────────────── */
+.cart-link {
+    text-align: right;
+    margin-bottom: 1rem;
+}
+
+.cart-link a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.cart-link a:hover {
+    text-decoration: underline;
+}
+
+/* ─────────────────────────────────────────
+   CART PAGE
+───────────────────────────────────────── */
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.back-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--muted);
+    padding: 2rem;
+    font-size: 1rem;
+}
+
+.empty-message a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.cart-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+
+.grand-total {
+    font-family: 'Lora', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+#confirmOrderBtn {
+    width: auto;
+    margin-top: 0;
+    padding: 0.75rem 2rem;
+    background: var(--accent);
+}
+
+.remove-btn {
+    width: auto;
+    margin-top: 0;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+    background: var(--error);
+}
+
+.remove-btn:hover {
+    background: #a93226;
+}
+
+/* ─────────────────────────────────────────
+   ORDERS PAGE
+───────────────────────────────────────── */
+.order-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.order-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.order-id {
+    font-family: 'Lora', serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+}
+
+.order-date {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.order-status {
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+}
+
+.order-status.confirmed {
+    background: #edf5ee;
+    color: var(--success);
+    border: 1px solid #c2ddc4;
+}
+
+.order-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.order-items-table th {
+    text-align: left;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+}
+
+.order-items-table td {
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+.order-items-table tr:last-child td {
+    border-bottom: none;
+}
+
+.order-total {
+    padding: 1rem 1.5rem;
+    text-align: right;
+    font-family: 'Lora', serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+    border-top: 1px solid var(--border);
+    background: var(--bg);
 }

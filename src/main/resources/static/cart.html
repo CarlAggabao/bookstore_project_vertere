@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart | Bookstore</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { display: block; padding: 0; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>🛒 My Cart</h1>
+    <div class="navbar-actions">
+        <a href="books.html" class="back-link">← Continue Shopping</a>
+        <button id="logoutBtn" onclick="handleLogout()">Logout</button>
+    </div>
+</div>
+
+<div class="catalog-container">
+
+    <!-- Empty cart message -->
+    <div id="emptyCart" style="display:none;">
+        <p class="empty-message">Your cart is empty!
+            <a href="books.html">Browse books</a>
+        </p>
+    </div>
+
+    <!-- Cart table -->
+    <table id="cartTable">
+        <thead>
+        <tr>
+            <th>Title</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="cartTableBody">
+        </tbody>
+    </table>
+
+    <!-- Cart summary -->
+    <div id="cartSummary" class="cart-summary">
+        <div class="grand-total">
+            Grand Total: $<span id="grandTotal">0.00</span>
+        </div>
+        <button id="confirmOrderBtn" onclick="confirmOrder()">
+            Confirm Order
+        </button>
+    </div>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+</body>
+</html>

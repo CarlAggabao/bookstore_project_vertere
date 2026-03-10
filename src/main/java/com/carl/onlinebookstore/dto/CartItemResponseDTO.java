@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CartItemResponseDTO {
+    private Long cartItemId;
     private Long bookId;
     private String bookTitle;
     private BigDecimal bookPrice;

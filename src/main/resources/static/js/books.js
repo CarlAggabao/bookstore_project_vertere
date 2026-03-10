@@ -76,6 +76,13 @@ function displayBooks(books) {
                 <td>$${book.price}</td>
                 <td>${book.category.name}</td>
                 <td>${book.description}</td>
+                <td>
+                    <button 
+                        class="add-to-cart-btn" 
+                        onclick="addToCart(${book.id})">
+                        Add to Cart
+                    </button>
+                </td>
             </tr>
         `;
         // 5. Append row to tbody
@@ -141,4 +148,37 @@ function resetBooks() {
 
     // 3. Reload all books
     fetchBooks();
+}
+
+async function addToCart(bookId) {
+    try {
+        const response = await fetch('/api/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: JSON.stringify({
+                bookId: bookId,
+                quantity: 1  // always add 1 at a time
+            })
+        });
+
+        if (response.ok) {
+            showCartNotification(); // visual feedback!
+        } else {
+            console.error('Failed to add to cart');
+        }
+    } catch (error) {
+        console.error('Unable to connect:', error);
+    }
+}
+
+// Shows a brief notification when item is added
+function showCartNotification() {
+    const notification = document.getElementById('cartNotification');
+    notification.style.display = 'block';
+    setTimeout(() => {
+        notification.style.display = 'none';
+    }, 2000); // hides after 2 seconds
 }
