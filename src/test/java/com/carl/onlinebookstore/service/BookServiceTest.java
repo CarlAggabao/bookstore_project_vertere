@@ -1,0 +1,147 @@
+package com.carl.onlinebookstore.service;
+
+import com.carl.onlinebookstore.dto.BookResponseDTO;
+import com.carl.onlinebookstore.entity.Book;
+import com.carl.onlinebookstore.entity.Category;
+import com.carl.onlinebookstore.repository.BookRepository;
+import com.carl.onlinebookstore.repository.CategoryRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class) // tells JUnit to use Mockito
+class BookServiceTest {
+
+    @Mock
+    private BookRepository bookRepository; // fake repository
+
+    @Mock
+    private CategoryRepository categoryRepository; // fake encoder
+
+    @InjectMocks
+    private BookService bookService; // real service with mocks injected
+
+    // ─────────────────────────────────────────
+    // Test 1: getAllBooks() returns list of books
+    // ─────────────────────────────────────────
+    @Test
+    void getAllBooks_ShouldReturnListOfBooks() {
+        // ARRANGE - create fake category and books
+        Category category = new Category();
+        category.setId(1L);
+        category.setName("Fiction");
+
+        Book book1 = new Book();
+        book1.setId(1L);
+        book1.setTitle("The Great Gatsby");
+        book1.setAuthor("F. Scott Fitzgerald");
+        book1.setPrice(new BigDecimal("12.99"));
+        book1.setCategory(category);
+
+        Book book2 = new Book();
+        book2.setId(2L);
+        book2.setTitle("1984");
+        book2.setAuthor("George Orwell");
+        book2.setPrice(new BigDecimal("10.99"));
+        book2.setCategory(category);
+
+        when(bookRepository.findAll())
+                .thenReturn(List.of(book1, book2));
+
+        // ACT
+        List<BookResponseDTO> result = bookService.getAllBooks();
+
+        // ASSERT
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("The Great Gatsby", result.get(0).getTitle());
+        assertEquals("1984", result.get(1).getTitle());
+    }
+
+    // ─────────────────────────────────────────
+    // Test 2: getBookById() returns correct book
+    // ─────────────────────────────────────────
+    @Test
+    void getBookById_ShouldReturnCorrectBook() {
+        // ARRANGE
+        Category category = new Category();
+        category.setId(1L);
+        category.setName("Fiction");
+
+        Book book = new Book();
+        book.setId(1L);
+        book.setTitle("The Great Gatsby");
+        book.setAuthor("F. Scott Fitzgerald");
+        book.setPrice(new BigDecimal("12.99"));
+        book.setCategory(category);
+
+        when(bookRepository.findById(1L))
+                .thenReturn(Optional.of(book));
+
+        // ACT
+        BookResponseDTO result = bookService.getBookById(1L);
+
+        // ASSERT
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("The Great Gatsby", result.getTitle());
+        assertEquals("F. Scott Fitzgerald", result.getAuthor());
+    }
+
+    // ─────────────────────────────────────────
+    // Test 3: getBookById() throws exception when not found
+    // ─────────────────────────────────────────
+    @Test
+    void getBookById_ShouldThrowException_WhenBookNotFound() {
+        // ARRANGE - return empty Optional (book doesn't exist)
+        when(bookRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        // ACT & ASSERT
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> bookService.getBookById(99L)
+        );
+
+        assertEquals("Book not found with id: 99", exception.getMessage());
+    }
+
+    // ─────────────────────────────────────────
+    // Test 4: searchAndFilter() returns filtered results
+    // ─────────────────────────────────────────
+    @Test
+    void searchAndFilter_ShouldReturnFilteredBooks() {
+        // ARRANGE
+        Category category = new Category();
+        category.setId(1L);
+        category.setName("Fiction");
+
+        Book book = new Book();
+        book.setId(1L);
+        book.setTitle("The Great Gatsby");
+        book.setAuthor("F. Scott Fitzgerald");
+        book.setPrice(new BigDecimal("12.99"));
+        book.setCategory(category);
+
+        when(bookRepository.searchAndFilter("Gatsby", null))
+                .thenReturn(List.of(book));
+
+        // ACT
+        List<BookResponseDTO> result = bookService.searchAndFilter("Gatsby", null);
+
+        // ASSERT
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("The Great Gatsby", result.get(0).getTitle());
+        verify(bookRepository, times(1)).searchAndFilter("Gatsby", null);
+    }
+}
