@@ -2,6 +2,7 @@ package com.carl.onlinebookstore.config;
 
 import com.carl.onlinebookstore.filter.JwtAuthFilter;
 import com.carl.onlinebookstore.service.CustomUserDetailServices;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,7 +33,22 @@ public class SecurityConfig {
             http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/","/api/users","/api/auth/login","/api/categories","/*.html","/css/**","/js/**").permitAll()
+                        // Public routes
+                        .requestMatchers(
+                                "/",
+                                "/api/users",
+                                "/api/auth/login",
+                                "/api/categories",
+                                "/api/books",
+                                "/api/books/search",
+                                "/*.html",
+                                "/css/**",
+                                "/js/**"
+                        ).permitAll()
+                        // Admin only routes
+                        .requestMatchers("/api/admin/**")
+                        .hasAuthority("ROLE_ADMIN")
+                        // All other routes require authentication
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session

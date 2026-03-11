@@ -3,6 +3,7 @@ package com.carl.onlinebookstore.service;
 import com.carl.onlinebookstore.dto.OrderItemResponseDTO;
 import com.carl.onlinebookstore.dto.OrderResponseDTO;
 import com.carl.onlinebookstore.entity.*;
+import com.carl.onlinebookstore.enums.BookStatus;
 import com.carl.onlinebookstore.repository.*;
 import org.springframework.stereotype.Service;
 //import jakarta.transaction.Transactional;
@@ -20,16 +21,18 @@ public class OrderService {
     private final CartService cartService;
     private final UserRepository userRepository;
     private final CartItemRepository cartItemRepository;
+    private final BookRepository bookRepository;
 
     public OrderService(OrderRepository orderRepository,
                         OrderItemRepository orderItemRepository,
                         CartService cartService,
-                        UserRepository userRepository, CartItemRepository cartItemRepository) {
+                        UserRepository userRepository, CartItemRepository cartItemRepository, BookRepository bookRepository) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.cartService = cartService;
         this.userRepository = userRepository;
         this.cartItemRepository = cartItemRepository;
+        this.bookRepository = bookRepository;
     }
 
     // ─────────────────────────────────────────
@@ -48,6 +51,32 @@ public class OrderService {
         if (cart.getItems().isEmpty()) {
             throw new RuntimeException("Cart is empty!");
         }
+
+        // Step 3.5: Check book availability ← ADD THIS!
+        cart.getItems().forEach(cartItem -> {
+            Book book = cartItem.getBook();
+
+            // Check if book is available
+            if (book.getStatus() == BookStatus.INACTIVE) {
+                throw new RuntimeException(
+                        book.getTitle() + " is no longer available!"
+                );
+            }
+
+            if (book.getStatus() == BookStatus.OUT_OF_STOCK) {
+                throw new RuntimeException(
+                        book.getTitle() + " is out of stock!"
+                );
+            }
+
+            // Check if quantity is sufficient
+            if (book.getQuantity() < cartItem.getQuantity()) {
+                throw new RuntimeException(
+                        "Insufficient quantity for " + book.getTitle() +
+                                ". Available: " + book.getQuantity()
+                );
+            }
+        });
 
         // Step 4: Create new Order
         Order order = new Order();
@@ -71,6 +100,22 @@ public class OrderService {
 
         // Step 6: Save all order items
         orderItemRepository.saveAll(orderItems);
+
+        // Step 6.5: Update book quantities ← ADD THIS!
+        orderItems.forEach(orderItem -> {
+            Book book = orderItem.getBook();
+
+            // Decrement quantity
+            int newQuantity = book.getQuantity() - orderItem.getQuantity();
+            book.setQuantity(newQuantity);
+
+            // Auto mark as OUT_OF_STOCK if quantity hits 0
+            if (newQuantity <= 0) {
+                book.setStatus(BookStatus.OUT_OF_STOCK);
+            }
+
+            bookRepository.save(book);
+        });
 
         // Step 7: Calculate and update total amount
         BigDecimal totalAmount = orderItems.stream()

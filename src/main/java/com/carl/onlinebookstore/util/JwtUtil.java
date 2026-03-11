@@ -26,9 +26,10 @@ public class JwtUtil {
     }
 
     //Creates the Jwt Token by setting subject owner, issue date, and expiration
-    public String generateToken(String username) {
+    public String generateToken(String username, String role) {
         return Jwts.builder()
                 .subject(username)       // WHO the token belongs to
+                .claim("role", role)
                 .issuedAt(new Date())    // WHEN it was created
                 .expiration(new Date(System.currentTimeMillis() + expiration)) // WHEN it expires
                 .signWith(getSigningKey()) // SIGNS it with your secret key
@@ -43,6 +44,16 @@ public class JwtUtil {
                 .parseSignedClaims(token)    // decode the token
                 .getPayload()                // get the data inside
                 .getSubject();               // get the username
+    }
+
+    // Add method to extract role from token
+    public String extractRole(String token) {
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("role", String.class);
     }
 
     //Validates the token

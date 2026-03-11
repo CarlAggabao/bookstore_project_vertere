@@ -1,5 +1,6 @@
 package com.carl.onlinebookstore.dto;
 
+import com.carl.onlinebookstore.enums.BookStatus;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -14,4 +15,6 @@ public class BookResponseDTO {
     private BigDecimal price;
     private String description;
     private CategoryResponseDTO category;
+    private BookStatus status;
+    private Integer quantity;
 }

@@ -1,3 +1,9 @@
+// Pagination state
+let currentPage = 0;
+const pageSize = 5;
+let currentKeyword = '';
+let currentCategoryId = '';
+
 document.addEventListener('DOMContentLoaded', function() {
 
     // ─────────────────────────────────────────
@@ -39,20 +45,42 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-async function fetchBooks(){
+// async function fetchBooks(){
+//     try {
+//         const response = await fetch('/api/books', {
+//             method: 'GET',
+//             headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}`},
+//         });
+//
+//         const data = await response.json();
+//
+//         if (response.ok) {
+//             console.log(data);
+//             displayBooks(data);// check the data first!
+//         } else {
+//             console.error('Failed to fetch books');
+//         }
+//     } catch (error) {
+//         console.error('Unable to connect:', error);
+//     }
+// }
+
+async function fetchBooks(page = 0) {
     try {
-        const response = await fetch('/api/books', {
-            method: 'GET',
-            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}`},
-        });
+        const response = await fetch(
+            `/api/books?page=${page}&size=${pageSize}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
 
         const data = await response.json();
 
         if (response.ok) {
-            console.log(data);
-            displayBooks(data);// check the data first!
-        } else {
-            console.error('Failed to fetch books');
+            displayBooks(data.content); // ← data.content not data!
+            displayPagination(data);    // ← new function!
+            currentPage = page;
         }
     } catch (error) {
         console.error('Unable to connect:', error);
@@ -76,7 +104,8 @@ function displayBooks(books) {
                 <td>$${book.price}</td>
                 <td>${book.category.name}</td>
                 <td>${book.description}</td>
-                <td>
+                <td>${book.quantity}</td>
+                <td>${book.status}<td>
                     <button 
                         class="add-to-cart-btn" 
                         onclick="addToCart(${book.id})">
@@ -112,15 +141,46 @@ async function loadCategories() {
     }
 }
 
-async function handleSearch() {
-    const keyword = document.getElementById('searchInput').value.trim();
-    const categoryId = document.getElementById('categoryFilter').value;
+// async function handleSearch() {
+//     const keyword = document.getElementById('searchInput').value.trim();
+//     const categoryId = document.getElementById('categoryFilter').value;
+//
+//     try {
+//         // Build URL with available parameters
+//         let url = '/api/books/search?';
+//         if (keyword) url += `keyword=${keyword}&`;
+//         if (categoryId) url += `categoryId=${categoryId}`;
+//
+//         const response = await fetch(url, {
+//             method: 'GET',
+//             headers: {
+//                 'Authorization': `Bearer ${localStorage.getItem('token')}`
+//             }
+//         });
+//
+//         const data = await response.json();
+//
+//         if (response.ok) {
+//             displayBooks(data);
+//         }
+//     } catch (error) {
+//         console.error('Unable to connect:', error);
+//     }
+// }
+
+async function handleSearch(page = 0) {
+    currentKeyword = document.getElementById('searchInput').value.trim();
+    currentCategoryId = document.getElementById('categoryFilter').value;
+
+    if (!currentKeyword && !currentCategoryId) {
+        fetchBooks(0);
+        return;
+    }
 
     try {
-        // Build URL with available parameters
-        let url = '/api/books/search?';
-        if (keyword) url += `keyword=${keyword}&`;
-        if (categoryId) url += `categoryId=${categoryId}`;
+        let url = `/api/books/search?page=${page}&size=${pageSize}`;
+        if (currentKeyword) url += `&keyword=${currentKeyword}`;
+        if (currentCategoryId) url += `&categoryId=${currentCategoryId}`;
 
         const response = await fetch(url, {
             method: 'GET',
@@ -132,11 +192,56 @@ async function handleSearch() {
         const data = await response.json();
 
         if (response.ok) {
-            displayBooks(data);
+            displayBooks(data.content); // ← data.content!
+            displayPagination(data);    // ← new function!
+            currentPage = page;
         }
     } catch (error) {
         console.error('Unable to connect:', error);
     }
+}
+
+function displayPagination(data) {
+    const container = document.getElementById('pagination');
+    container.innerHTML = '';
+
+    // Don't show pagination if only one page
+    if (data.page.totalPages <= 1) return;
+
+    const isFirst = data.page.number === 0;
+    const isLast = data.page.number === data.page.totalPages - 1;
+
+    // Previous button
+    const prevBtn = document.createElement('button');
+    prevBtn.textContent = '← Prev';
+    prevBtn.disabled = isFirst; // disable on first page
+    prevBtn.onclick = () => {
+        if (currentKeyword || currentCategoryId) {
+            handleSearch(currentPage - 1);
+        } else {
+            fetchBooks(currentPage - 1);
+        }
+    };
+    container.appendChild(prevBtn);
+
+    // Page info
+    const pageInfo = document.createElement('span');
+    pageInfo.textContent =
+        `Page ${data.page.number + 1} of ${data.page.totalPages}`;
+    container.appendChild(pageInfo);
+
+    // Next button
+    const nextBtn = document.createElement('button');
+    nextBtn.textContent = 'Next →';
+    nextBtn.disabled = isLast; // disable on last page
+    nextBtn.onclick = () => {
+        if (currentKeyword || currentCategoryId) {
+            handleSearch(currentPage + 1);
+        } else {
+            fetchBooks(currentPage + 1);
+        }
+    };
+    container.appendChild(nextBtn);
 }
 
 function resetBooks() {
@@ -147,7 +252,9 @@ function resetBooks() {
     document.getElementById('categoryFilter').value = '';
 
     // 3. Reload all books
-    fetchBooks();
+    currentKeyword = '';
+    currentCategoryId = '';
+    fetchBooks(0); // ← reset to first page!
 }
 
 async function addToCart(bookId) {

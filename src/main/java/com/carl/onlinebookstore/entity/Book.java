@@ -1,7 +1,9 @@
 package com.carl.onlinebookstore.entity;
 
+import com.carl.onlinebookstore.enums.BookStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -12,6 +14,7 @@ import java.math.BigDecimal;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Book {
 
     @Id
@@ -33,4 +36,13 @@ public class Book {
     @ManyToOne
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "book_status", nullable = false)
+    @Builder.Default
+    private BookStatus status = BookStatus.ACTIVE;
+
+    @Column(name = "book_quantity", nullable = false)
+    @Builder.Default
+    private Integer quantity = 0;
 }
