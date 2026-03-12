@@ -63,6 +63,7 @@ public class CartService {
                     // Calculate totalPrice per item
                     dto.setTotalPrice(item.getBook().getPrice()
                             .multiply(BigDecimal.valueOf(item.getQuantity())));
+                    dto.setBookQuantity(item.getBook().getQuantity());
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -99,11 +100,34 @@ public class CartService {
                     return newItem;
                 });
 
+        int requestedQty = cartItem.getQuantity() + request.getQuantity();
+        if (requestedQty > book.getQuantity()) {
+            throw new RuntimeException(
+                    "Cannot add more than available stock. Available: "
+                            + (book.getQuantity() - cartItem.getQuantity()));
+        }
+
         // Step 4: Increment quantity
         cartItem.setQuantity(cartItem.getQuantity() + request.getQuantity());
         cartItemRepository.save(cartItem);
 
         // Step 5: Return updated cart
+        return getCart(username);
+    }
+
+    public CartResponseDTO decreaseQuantity(Long cartItemId, String username) {
+        CartItem cartItem = cartItemRepository.findById(cartItemId)
+                .orElseThrow(() -> new RuntimeException("Cart item not found"));
+
+        // If quantity is 1 → remove item entirely
+        if (cartItem.getQuantity() <= 1) {
+            cartItemRepository.delete(cartItem);
+        } else {
+            // Decrease quantity by 1
+            cartItem.setQuantity(cartItem.getQuantity() - 1);
+            cartItemRepository.save(cartItem);
+        }
+
         return getCart(username);
     }
 

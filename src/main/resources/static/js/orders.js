@@ -63,9 +63,9 @@ function displayOrders(orders) {
         const itemRows = order.items.map(item => `
             <tr>
                 <td>${item.bookTitle}</td>
-                <td>$${item.price}</td>
+                <td>$${item.price.toFixed(2)}</td>
                 <td>${item.quantity}</td>
-                <td>$${item.totalPrice}</td>
+                <td>$${item.totalPrice.toFixed(2)}</td>
             </tr>
         `).join('');
 
@@ -97,7 +97,7 @@ function displayOrders(orders) {
                 </table>
 
                 <div class="order-total">
-                    Order Total: $${order.totalAmount}
+                    Order Total: $${order.totalAmount.toFixed(2)}
                 </div>
             </div>
         `;

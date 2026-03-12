@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────
 // PAGE LOAD
 // ─────────────────────────────────────────
+const cartItemMap = {};
 document.addEventListener('DOMContentLoaded', function() {
     // Redirect protection
     const token = localStorage.getItem('token');
@@ -59,12 +60,30 @@ function displayCart(cart) {
 
     // Populate table rows
     cart.items.forEach(item => {
+        cartItemMap[item.cartItemId] = item.bookId;
+        const atMaxQty = item.quantity >= item.bookQuantity; // ← check max!
         const row = `
             <tr>
                 <td>${item.bookTitle}</td>
-                <td>$${item.bookPrice}</td>
-                <td>${item.quantity}</td>
-                <td>$${item.totalPrice}</td>
+                <td>$${item.bookPrice.toFixed(2)}</td>
+                <td>
+                    <div class="quantity-control">
+                        <button class="qty-btn"
+                                onclick="adjustQuantity(${item.cartItemId}, 'decrease')">
+                            -
+                        </button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-btn"
+                                onclick="adjustQuantity(${item.cartItemId}, 'increase')"
+                                ${atMaxQty ? 'disabled' : ''}
+                                style="${atMaxQty
+                                ? 'opacity: 0.5; cursor: not-allowed;'
+                                : ''}">
+                             +
+                        </button>
+                    </div>
+                </td>
+                <td>$${item.totalPrice.toFixed(2)}</td>
                 <td>
                     <button 
                         class="remove-btn" 
@@ -80,6 +99,39 @@ function displayCart(cart) {
     // Update grand total
     document.getElementById('grandTotal').textContent =
         cart.grandTotal.toFixed(2);
+}
+
+async function adjustQuantity(cartItemId, action) {
+    try {
+        if (action === 'increase') {
+            // Reuse existing addToCart endpoint!
+            const bookId = cartItemMap[cartItemId];
+            const response = await fetch('/api/cart/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ bookId: bookId, quantity: 1 })
+            });
+            const data = await response.json();
+            if (response.ok) displayCart(data);
+
+        } else {
+            // Decrease → new endpoint
+            const response = await fetch(
+                `/api/cart/${cartItemId}/decrease`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+            const data = await response.json();
+            if (response.ok) displayCart(data);
+        }
+    } catch (error) {
+        console.error('Unable to connect:', error);
+    }
 }
 
 // ─────────────────────────────────────────

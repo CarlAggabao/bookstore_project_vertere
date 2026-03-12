@@ -30,6 +30,13 @@ public class CartController {
         return cartService.addToCart(request, principal.getName());
     }
 
+    @PutMapping("/{cartItemId}/decrease")
+    public CartResponseDTO decreaseQuantity(
+            @PathVariable Long cartItemId,
+            Principal principal) {
+        return cartService.decreaseQuantity(cartItemId, principal.getName());
+    }
+
     // DELETE /api/cart/{itemId} → removes item from cart
     @DeleteMapping("/{itemId}")
     public CartResponseDTO removeFromCart(

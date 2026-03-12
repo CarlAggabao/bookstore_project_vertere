@@ -78,6 +78,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // }
 
 async function fetchBooks(page = 0) {
+    showSpinner();
     try {
         const response = await fetch(
             `/api/books?page=${page}&size=${pageSize}`, {
@@ -106,6 +107,17 @@ function displayBooks(books) {
     // 2. Clear existing content first
     tableBody.innerHTML = '';
 
+    if (books.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-state">
+                    📚 No books found! Try a different search.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
     // 3. Loop through each book and create a row
     books.forEach(book => {
         // 4. Create a row using template literals
@@ -113,7 +125,7 @@ function displayBooks(books) {
             <tr>
                 <td>${book.title}</td>
                 <td>${book.author}</td>
-                <td>$${book.price}</td>
+                <td>$${book.price.toFixed(2)}</td>
                 <td>${book.category.name}</td>
                 <td>${book.description}</td>
                 <td>${book.quantity}</td>
@@ -191,6 +203,7 @@ async function loadCategories() {
 // }
 
 async function handleSearch(page = 0) {
+    showSpinner();
     currentKeyword = document.getElementById('searchInput').value.trim();
     currentCategoryId = document.getElementById('categoryFilter').value;
 
@@ -303,11 +316,37 @@ async function addToCart(bookId) {
     }
 }
 
-// Shows a brief notification when item is added
+// books.js - update showCartNotification()
 function showCartNotification() {
     const notification = document.getElementById('cartNotification');
+    notification.className = 'notification success'; // ← add success class!
     notification.style.display = 'block';
     setTimeout(() => {
         notification.style.display = 'none';
-    }, 2000); // hides after 2 seconds
+    }, 2000);
+}
+
+function showSpinner() {
+    const tbody = document.getElementById('booksTableBody');
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="7">
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                </div>
+            </td>
+        </tr>
+    `;
+}
+
+function hideSpinner() {
+    // displayBooks() will replace spinner automatically!
+    const tbody = document.getElementById('booksTableBody');
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="7" style="text-align: center; color: var(--muted);">
+                Unable to load books. Please try again.
+            </td>
+        </tr>
+    `;
 }

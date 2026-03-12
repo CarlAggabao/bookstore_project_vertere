@@ -14,5 +14,6 @@ public class CartItemResponseDTO {
     private BigDecimal bookPrice;
     private Integer quantity;
     private BigDecimal totalPrice;
+    private Integer bookQuantity;
 
 }

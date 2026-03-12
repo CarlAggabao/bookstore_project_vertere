@@ -98,14 +98,27 @@ public class AdminService {
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
         // Create new book
-        Book book = new Book();
-        book.setTitle(request.getTitle());
-        book.setAuthor(request.getAuthor());
-        book.setPrice(request.getPrice());
-        book.setDescription(request.getDescription());
-        book.setCategory(category);
-        book.setQuantity(request.getQuantity());
-        book.setStatus(BookStatus.ACTIVE);
+//        Book book = new Book();
+//        book.setTitle(request.getTitle());
+//        book.setAuthor(request.getAuthor());
+//        book.setPrice(request.getPrice());
+//        book.setDescription(request.getDescription());
+//        book.setCategory(category);
+//        book.setQuantity(request.getQuantity());
+//        book.setStatus(BookStatus.ACTIVE);
+
+        Book book = Book.builder()
+                .title(request.getTitle())
+                .author(request.getAuthor())
+                .price(request.getPrice())
+                .description(request.getDescription())
+                .category(category)
+                .quantity(request.getQuantity())
+                // ← Auto status on create!
+                .status(request.getQuantity() <= 0
+                        ? BookStatus.OUT_OF_STOCK
+                        : BookStatus.ACTIVE)
+                .build();
 
         bookRepository.save(book);
         return mapToBookResponseDTO(book);

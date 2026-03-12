@@ -50,6 +50,7 @@ function switchTab(tab) {
 // USERS
 // ─────────────────────────────────────────
 async function fetchUsers() {
+    showTableSpinner('usersTableBody', 5);
     try {
         const response = await fetch('/api/admin/users', {
             headers: {
@@ -69,6 +70,17 @@ async function fetchUsers() {
 function displayUsers(users) {
     const tbody = document.getElementById('usersTableBody');
     tbody.innerHTML = '';
+
+    if (users.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-state">
+                    👥 No users found!
+                </td>
+            </tr>
+        `;
+        return;
+    }
 
     users.forEach(user => {
         const row = `
@@ -125,13 +137,18 @@ async function updateUserRole(id, role) {
             },
             body: JSON.stringify({ role: role })
         });
-        if (response.ok) fetchUsers();
+        if (response.ok) {
+            showNotification('🔵 User role updated!', 'info');  // ← add this!
+            fetchUsers();
+        }
     } catch (error) {
         console.error('Failed to update role:', error);
     }
 }
 
 async function updateUserStatus(id, status) {
+    if (status === 'INACTIVE' &&
+        !confirm('Are you sure you want to deactivate this user?')) return;
     try {
         const response = await fetch(`/api/admin/users/${id}/status`, {
             method: 'PUT',
@@ -141,7 +158,16 @@ async function updateUserStatus(id, status) {
             },
             body: JSON.stringify({ status: status })
         });
-        if (response.ok) fetchUsers();
+        if (response.ok) {
+            // Dynamic message based on status!
+            showNotification(
+                status === 'ACTIVE'
+                    ? '✅ User activated!'
+                    : '⚠️ User deactivated!',
+                status === 'ACTIVE' ? 'success' : 'danger'
+            );
+            fetchUsers();
+        }
     } catch (error) {
         console.error('Failed to update status:', error);
     }
@@ -151,6 +177,7 @@ async function updateUserStatus(id, status) {
 // BOOKS
 // ─────────────────────────────────────────
 async function fetchAllBooks() {
+    showTableSpinner('booksTableBody', 7);
     try {
         const response = await fetch('/api/admin/books', {
             headers: {
@@ -171,6 +198,18 @@ function displayAdminBooks(books) {
     const tbody = document.getElementById('booksTableBody');
     tbody.innerHTML = '';
 
+    // ← Empty state!
+    if (books.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-state">
+                    📚 No books found!
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
     books.forEach(book => {
         bookCache[book.id] = book;
 
@@ -179,7 +218,7 @@ function displayAdminBooks(books) {
                 <td>${book.id}</td>
                 <td>${book.title}</td>
                 <td>${book.author}</td>
-                <td>$${book.price}</td>
+                <td>$${book.price.toFixed(2)}</td>
                 <td>${book.quantity}</td>
                 <td>
                     <span class="status-badge ${book.status.toLowerCase().replace(/_/g, '-')}">
@@ -292,6 +331,11 @@ async function saveBook() {
 
         if (response.ok) {
             hideBookForm();
+            // Dynamic message based on create or update!
+            showNotification(
+                id ? '🔵 Book updated!' : '✅ Book added!',
+                id ? 'info' : 'success'  // ← second ternary for type!
+            );
             fetchAllBooks(); // refresh table
         }
     } catch (error) {
@@ -300,6 +344,7 @@ async function saveBook() {
 }
 
 async function archiveBook(id) {
+    if (!confirm('Are you sure you want to archive this book?')) return;
     try {
         const response = await fetch(`/api/admin/books/${id}/archive`, {
             method: 'PUT',
@@ -307,13 +352,18 @@ async function archiveBook(id) {
                 'Authorization': `Bearer ${localStorage.getItem('token')}`
             }
         });
-        if (response.ok) fetchAllBooks();
+        if (response.ok) {
+            showNotification('🔴 Book archived!', 'danger'); // ← add this!
+            fetchAllBooks();
+        }
+
     } catch (error) {
         console.error('Failed to archive book:', error);
     }
 }
 
 async function restoreBook(id) {
+    if (!confirm('Are you sure you want to restore this book?')) return;
     try {
         const response = await fetch(`/api/admin/books/${id}/restore`, {
             method: 'PUT',
@@ -321,7 +371,10 @@ async function restoreBook(id) {
                 'Authorization': `Bearer ${localStorage.getItem('token')}`
             }
         });
-        if (response.ok) fetchAllBooks();
+        if (response.ok) {
+            showNotification('✅ Book restored!'); // ← add this!
+            fetchAllBooks();
+        }
     } catch (error) {
         console.error('Failed to restore book:', error);
     }
@@ -364,6 +417,7 @@ function validateBookForm() {
 // CATEGORIES
 // ─────────────────────────────────────────
 async function fetchCategories() {
+    showTableSpinner('categoriesTableBody', 3);
     try {
         const response = await fetch('/api/admin/categories', {
             headers: {
@@ -383,6 +437,18 @@ async function fetchCategories() {
 function displayCategories(categories) {
     const tbody = document.getElementById('categoriesTableBody');
     tbody.innerHTML = '';
+
+    // ← Empty state!
+    if (categories.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="empty-state">
+                    🏷️ No categories found!
+                </td>
+            </tr>
+        `;
+        return;
+    }
 
     categories.forEach(category => {
         const row = `
@@ -451,6 +517,11 @@ async function saveCategory() {
 
         if (response.ok) {
             hideCategoryForm();
+            // Dynamic message based on create or update!
+            showNotification(
+                id ? '🔵 Book updated!' : '✅ Book added!',
+                id ? 'info' : 'success'  // ← second ternary for type!
+            );
             fetchCategories();
         }
     } catch (error) {
@@ -471,10 +542,12 @@ async function deleteCategory(id) {
         });
 
         if (response.ok) {
+            showNotification('🔴 Category deleted!', 'danger'); // ← add this!
             fetchCategories();
         } else {
             const error = await response.json();
-            alert(error.message); // show error from GlobalExceptionHandler!
+            showNotification(`⚠️ ${error.message}`, 'error'); // ← error notification!
+            alert(error.message);
         }
     } catch (error) {
         console.error('Failed to delete category:', error);
@@ -530,4 +603,27 @@ function filterCategories() {
     );
 
     displayCategories(filtered);
+}
+
+function showTableSpinner(tbodyId, colspan) {
+    const tbody = document.getElementById(tbodyId);
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="${colspan}">
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                </div>
+            </td>
+        </tr>
+    `;
+}
+
+function showNotification(message, type = 'success') {
+    const notification = document.getElementById('adminNotification');
+    notification.textContent = message;
+    notification.className = `notification ${type}`;
+    notification.style.display = 'block';
+    setTimeout(() => {
+        notification.style.display = 'none';
+    }, 2000);
 }
