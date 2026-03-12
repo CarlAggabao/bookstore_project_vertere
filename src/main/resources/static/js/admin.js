@@ -264,6 +264,8 @@ async function loadCategoryDropdown(selectedId = null) {
 }
 
 async function saveBook() {
+    if (!validateBookForm()) return;
+
     const id = document.getElementById('bookId').value;
     const bookData = {
         title: document.getElementById('bookTitle').value,
@@ -323,6 +325,39 @@ async function restoreBook(id) {
     } catch (error) {
         console.error('Failed to restore book:', error);
     }
+}
+
+// ─────────────────────────────────────────
+// CLIENT SIDE VALIDATION
+// ─────────────────────────────────────────
+function validateBookForm() {
+    const title = document.getElementById('bookTitle').value.trim();
+    const author = document.getElementById('bookAuthor').value.trim();
+    const price = parseFloat(document.getElementById('bookPrice').value);
+    const quantity = parseInt(document.getElementById('bookQuantity').value);
+    const description = document.getElementById('bookDescription').value.trim();
+
+    if (!title) {
+        alert('Title is required!');
+        return false;
+    }
+    if (!author) {
+        alert('Author is required!');
+        return false;
+    }
+    if (!price || price <= 0) {
+        alert('Price must be greater than 0!');
+        return false;
+    }
+    if (quantity === undefined || quantity < 0 || isNaN(quantity)) {
+        alert('Quantity must be 0 or greater!');
+        return false;
+    }
+    if (!description) {
+        alert('Description is required!');
+        return false;
+    }
+    return true;
 }
 
 // ─────────────────────────────────────────
@@ -392,6 +427,8 @@ function hideCategoryForm() {
 }
 
 async function saveCategory() {
+    if (!validateCategoryForm()) return;
+
     const id = document.getElementById('categoryId').value;
     const categoryData = {
         name: document.getElementById('categoryName').value
@@ -442,6 +479,19 @@ async function deleteCategory(id) {
     } catch (error) {
         console.error('Failed to delete category:', error);
     }
+}
+
+// ─────────────────────────────────────────
+// CLIENT SIDE VALIDATION
+// ─────────────────────────────────────────
+function validateCategoryForm() {
+    const name = document.getElementById('categoryName').value.trim();
+
+    if (!name) {
+        alert('Category name is required!');
+        return false;
+    }
+    return true;
 }
 
 // ─────────────────────────────────────────

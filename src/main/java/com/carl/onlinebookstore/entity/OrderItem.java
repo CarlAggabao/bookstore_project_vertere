@@ -31,4 +31,7 @@ public class OrderItem {
 
     @Column(nullable = false)
     private BigDecimal price; // snapshot of book price at time of order
+
+    @Column(nullable = false)
+    private String bookTitle; // snapshot of book title at time of order
 }

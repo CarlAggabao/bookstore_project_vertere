@@ -94,6 +94,7 @@ public class OrderService {
                     orderItem.setBook(cartItem.getBook());
                     orderItem.setQuantity(cartItem.getQuantity());
                     orderItem.setPrice(cartItem.getBook().getPrice()); // price snapshot!
+                    orderItem.setBookTitle(cartItem.getBook().getTitle()); // title snapshot!
                     return orderItem;
                 })
                 .collect(Collectors.toList());
@@ -161,6 +162,7 @@ public class OrderService {
                     dto.setPrice(item.getPrice());
                     dto.setTotalPrice(item.getPrice()
                             .multiply(BigDecimal.valueOf(item.getQuantity())));
+                    dto.setBookTitle(item.getBookTitle());
                     return dto;
                 })
                 .collect(Collectors.toList());
