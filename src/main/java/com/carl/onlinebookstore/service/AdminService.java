@@ -125,6 +125,14 @@ public class AdminService {
         book.setCategory(category);
         book.setQuantity(request.getQuantity());
 
+        // ← Auto update status based on quantity!
+        if (request.getQuantity() <= 0) {
+            book.setStatus(BookStatus.OUT_OF_STOCK);
+        } else if (book.getStatus() == BookStatus.OUT_OF_STOCK
+                && request.getQuantity() > 0) {
+            book.setStatus(BookStatus.ACTIVE);
+        }
+
         bookRepository.save(book);
         return mapToBookResponseDTO(book);
     }

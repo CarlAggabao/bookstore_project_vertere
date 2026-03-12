@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Bookstore</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { display: block; padding: 0; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>⚙️ Admin Panel</h1>
+    <div class="navbar-actions">
+        <a href="books.html" class="back-link">← Back to Store</a>
+        <button id="logoutBtn" onclick="handleLogout()">Logout</button>
+    </div>
+</div>
+
+<div class="catalog-container">
+
+    <!-- Tab Navigation -->
+    <div class="admin-tabs">
+        <button class="tab-btn active" onclick="switchTab('users')">
+            👥 Users
+        </button>
+        <button class="tab-btn" onclick="switchTab('books')">
+            📚 Books
+        </button>
+        <button class="tab-btn" onclick="switchTab('categories')">
+            🏷️ Categories
+        </button>
+    </div>
+
+    <!-- ─────────────────────────────────────────
+         USERS TAB
+    ───────────────────────────────────────── -->
+    <div id="usersTab" class="tab-content">
+        <div class="tab-header">
+            <h2>User Management</h2>
+        </div>
+        <div class="search-filter-container">
+            <input type="text" id="userSearch"
+                   placeholder="Search by username..."
+                   />
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- ─────────────────────────────────────────
+         BOOKS TAB
+    ───────────────────────────────────────── -->
+    <div id="booksTab" class="tab-content" style="display:none;">
+        <div class="tab-header">
+            <h2>Book Management</h2>
+            <button class="add-btn" onclick="showAddBookForm()">
+                + Add Book
+            </button>
+        </div>
+        <div class="search-filter-container">
+            <input type="text" id="bookSearch"
+                   placeholder="Search by title or author..."
+                   />
+        </div>
+
+        <!-- Add/Edit Book Form -->
+        <div id="bookForm" class="admin-form" style="display:none;">
+            <h3 id="bookFormTitle">Add New Book</h3>
+            <input type="hidden" id="bookId">
+            <input type="text" id="bookTitle" placeholder="Title" />
+            <input type="text" id="bookAuthor" placeholder="Author" />
+            <input type="number" id="bookPrice"
+                   placeholder="Price" step="0.01" />
+            <input type="number" id="bookQuantity"
+                   placeholder="Quantity" />
+            <select id="bookCategory"></select>
+            <textarea id="bookDescription"
+                      placeholder="Description"></textarea>
+            <div class="form-actions">
+                <button onclick="saveBook()">Save</button>
+                <button class="cancel-btn"
+                        onclick="hideBookForm()">Cancel</button>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="booksTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- ─────────────────────────────────────────
+         CATEGORIES TAB
+    ───────────────────────────────────────── -->
+    <div id="categoriesTab" class="tab-content" style="display:none;">
+        <div class="tab-header">
+            <h2>Category Management</h2>
+            <button class="add-btn" onclick="showAddCategoryForm()">
+                + Add Category
+            </button>
+        </div>
+        <div class="search-filter-container">
+            <input type="text" id="categorySearch"
+                   placeholder="Search by name..."
+                   />
+        </div>
+
+        <!-- Add/Edit Category Form -->
+        <div id="categoryForm" class="admin-form" style="display:none;">
+            <h3 id="categoryFormTitle">Add New Category</h3>
+            <input type="hidden" id="categoryId">
+            <input type="text" id="categoryName" placeholder="Category Name" />
+            <div class="form-actions">
+                <button onclick="saveCategory()">Save</button>
+                <button class="cancel-btn"
+                        onclick="hideCategoryForm()">Cancel</button>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="categoriesTableBody"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

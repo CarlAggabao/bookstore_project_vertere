@@ -27,6 +27,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const welcomeMsg = document.getElementById('welcomeMsg');
     welcomeMsg.textContent = `Welcome, ${username}!`;
 
+    // ─────────────────────────────────────────
+    // Show admin link if user is ROLE_ADMIN ← ADD THIS BLOCK!
+    // ─────────────────────────────────────────
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    if (payload.role === 'ROLE_ADMIN') {
+        const adminLink = document.createElement('a');
+        adminLink.href = 'admin.html';
+        adminLink.className = 'back-link';
+        adminLink.textContent = '⚙️ Admin Panel';
+        document.querySelector('.navbar-actions').prepend(adminLink);
+    }
+
     fetchBooks();
     loadCategories();
 
@@ -105,12 +117,22 @@ function displayBooks(books) {
                 <td>${book.category.name}</td>
                 <td>${book.description}</td>
                 <td>${book.quantity}</td>
-                <td>${book.status}<td>
-                    <button 
-                        class="add-to-cart-btn" 
-                        onclick="addToCart(${book.id})">
-                        Add to Cart
-                    </button>
+                <td>
+                    <span class="status-badge ${book.status.toLowerCase().replace(/_/g, '-')}">
+                        ${book.status.replace(/_/g, ' ')}
+                    </span>
+                </td>
+                <td>
+                    ${book.status === 'OUT_OF_STOCK'
+                            ? `<button class="add-to-cart-btn" disabled
+                               style="opacity: 0.5; cursor: not-allowed;">
+                               Out of Stock
+                           </button>`
+                            : `<button class="add-to-cart-btn"
+                               onclick="addToCart(${book.id})">
+                               Add to Cart
+                           </button>`
+                        }
                 </td>
             </tr>
         `;

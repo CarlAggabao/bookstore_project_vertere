@@ -127,12 +127,24 @@ function showMessage(text, type) {
     messageDiv.className = `message ${type}`;
 }
 
-// Allow pressing Enter key to submit
+// // Allow pressing Enter key to submit
+// document.addEventListener('keypress', function(e) {
+//     if (e.key === 'Enter') handleLogin();
+// });
+//
+// // Allow pressing Enter key to submit
+// document.addEventListener('keypress', function(e) {
+//     if (e.key === 'Enter') handleRegister();
+// });
+
 document.addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') handleLogin();
+    if (e.key === 'Enter' && document.getElementById('loginBtn')) {
+        handleLogin();
+    }
 });
 
-// Allow pressing Enter key to submit
 document.addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') handleRegister();
+    if (e.key === 'Enter' && document.getElementById('registerBtn')) {
+        handleRegister();
+    }
 });
