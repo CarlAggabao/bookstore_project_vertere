@@ -10,6 +10,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.carl.onlinebookstore.enums.BookStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -31,11 +37,11 @@ class BookServiceTest {
     private BookService bookService; // real service with mocks injected
 
     // ─────────────────────────────────────────
-    // Test 1: getAllBooks() returns list of books
-    // ─────────────────────────────────────────
+// Test 1: getAllBooks() returns page of books
+// ─────────────────────────────────────────
     @Test
-    void getAllBooks_ShouldReturnListOfBooks() {
-        // ARRANGE - create fake category and books
+    void getAllBooks_ShouldReturnPageOfBooks() {
+        // ARRANGE
         Category category = new Category();
         category.setId(1L);
         category.setName("Fiction");
@@ -46,6 +52,7 @@ class BookServiceTest {
         book1.setAuthor("F. Scott Fitzgerald");
         book1.setPrice(new BigDecimal("12.99"));
         book1.setCategory(category);
+        book1.setStatus(BookStatus.ACTIVE);
 
         Book book2 = new Book();
         book2.setId(2L);
@@ -53,18 +60,26 @@ class BookServiceTest {
         book2.setAuthor("George Orwell");
         book2.setPrice(new BigDecimal("10.99"));
         book2.setCategory(category);
+        book2.setStatus(BookStatus.ACTIVE);
 
-        when(bookRepository.findAll())
-                .thenReturn(List.of(book1, book2));
+        // Create a Page object from the list
+        Page<Book> bookPage = new PageImpl<>(List.of(book1, book2));
+
+        when(bookRepository.findByStatusNot(
+                eq(BookStatus.INACTIVE),
+                any(Pageable.class)))
+                .thenReturn(bookPage);
 
         // ACT
-        List<BookResponseDTO> result = bookService.getAllBooks();
+        Page<BookResponseDTO> result = bookService.getAllBooks(0, 10);
 
         // ASSERT
         assertNotNull(result);
-        assertEquals(2, result.size());
-        assertEquals("The Great Gatsby", result.get(0).getTitle());
-        assertEquals("1984", result.get(1).getTitle());
+        assertEquals(2, result.getTotalElements());
+        assertEquals("The Great Gatsby",
+                result.getContent().get(0).getTitle());
+        assertEquals("1984",
+                result.getContent().get(1).getTitle());
     }
 
     // ─────────────────────────────────────────
@@ -116,8 +131,8 @@ class BookServiceTest {
     }
 
     // ─────────────────────────────────────────
-    // Test 4: searchAndFilter() returns filtered results
-    // ─────────────────────────────────────────
+// Test 4: searchAndFilter() returns filtered results
+// ─────────────────────────────────────────
     @Test
     void searchAndFilter_ShouldReturnFilteredBooks() {
         // ARRANGE
@@ -131,17 +146,29 @@ class BookServiceTest {
         book.setAuthor("F. Scott Fitzgerald");
         book.setPrice(new BigDecimal("12.99"));
         book.setCategory(category);
+        book.setStatus(BookStatus.ACTIVE);
 
-        when(bookRepository.searchAndFilter("Gatsby", null))
-                .thenReturn(List.of(book));
+        Page<Book> bookPage = new PageImpl<>(List.of(book));
+
+        when(bookRepository.searchAndFilter(
+                eq("Gatsby"),
+                eq((Long) null),
+                any(Pageable.class)))
+                .thenReturn(bookPage);
 
         // ACT
-        List<BookResponseDTO> result = bookService.searchAndFilter("Gatsby", null);
+        Page<BookResponseDTO> result =
+                bookService.searchAndFilter("Gatsby", null, 0, 10);
 
         // ASSERT
         assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals("The Great Gatsby", result.get(0).getTitle());
-        verify(bookRepository, times(1)).searchAndFilter("Gatsby", null);
+        assertEquals(1, result.getTotalElements());
+        assertEquals("The Great Gatsby",
+                result.getContent().get(0).getTitle());
+        verify(bookRepository, times(1))
+                .searchAndFilter(
+                        eq("Gatsby"),
+                        eq((Long) null),
+                        any(Pageable.class));
     }
 }
